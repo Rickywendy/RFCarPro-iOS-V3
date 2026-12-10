@@ -1,0 +1,108 @@
+
+name: Build RF-Car Pro V3 iOS
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  build-ios:
+
+    runs-on: macos-latest
+
+    timeout-minutes: 20
+
+    steps:
+
+      # Récupérer les fichiers du projet
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Vérifier les outils de compilation
+      - name: Check build environment
+        run: |
+          xcodebuild -version
+          swift --version
+
+      # Installer XcodeGen
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      # Vérifier les fichiers nécessaires
+      - name: Verify project files
+        run: |
+          test -f project.yml
+          test -f Sources/RFProtocol.swift
+          test -f Sources/BluetoothManager.swift
+          test -f Sources/Robot.swift
+          test -f Sources/RFCarProApp.swift
+          test -f Sources/SettingsView.swift
+
+          echo "All project files found"
+
+      # Générer le projet Xcode
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      # Compiler l'application SwiftUI
+      - name: Build iOS application
+        run: |
+          set -o pipefail
+
+          xcodebuild \
+            -project RFCarPro.xcodeproj \
+            -scheme RFCarPro \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee build.log
+
+      # Créer le fichier IPA
+      - name: Create IPA
+        run: |
+          mkdir -p Payload
+
+          cp -R \
+            build/Build/Products/Release-iphoneos/RFCarPro.app \
+            Payload/
+
+          zip -r RFCarPro_V3.ipa Payload
+
+      # Vérifier le fichier IPA
+      - name: Verify IPA
+        run: |
+          test -f RFCarPro_V3.ipa
+          unzip -t RFCarPro_V3.ipa
+          ls -lh RFCarPro_V3.ipa
+
+      # Publier le fichier IPA
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFCarPro-V3-iOS
+          path: RFCarPro_V3.ipa
+          retention-days: 30
+          if-no-files-found: error
+
+      # Conserver le journal de compilation
+      # même en cas d'erreur
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFCarPro-V3-Build-Logs
+          path: build.log
+          retention-days: 7
+          if-no-files-found: ignore

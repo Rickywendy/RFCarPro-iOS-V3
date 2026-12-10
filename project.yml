@@ -1,0 +1,97 @@
+
+name: RFCarPro
+
+# Configuration générale du projet iOS
+options:
+  bundleIdPrefix: com.rickywendy
+
+  deploymentTarget:
+    iOS: "16.0"
+
+# Paramètres de compilation
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "3.0"
+    CURRENT_PROJECT_VERSION: "2"
+
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+
+targets:
+
+  RFCarPro:
+
+    type: application
+    platform: iOS
+
+    deploymentTarget: "16.0"
+
+    # Dossier contenant les cinq fichiers Swift
+    sources:
+      - Sources
+
+    settings:
+      base:
+
+        # Identité de l'application
+        PRODUCT_BUNDLE_IDENTIFIER: com.rickywendy.rfcarpro.v3
+        PRODUCT_NAME: RFCarPro
+
+        # Application destinée à l'iPhone
+        TARGETED_DEVICE_FAMILY: "1"
+
+        # Génération automatique du fichier Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+
+        INFOPLIST_KEY_CFBundleDisplayName: "RF-Car Pro V3"
+
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.utilities"
+
+        # Autorisation Bluetooth
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Bluetooth is required to connect and safely control the RF-Car Arduino robot."
+
+        INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription: "Bluetooth is required to communicate with the RF-Car BLE module."
+
+        # Autorisation des capteurs de mouvement
+        INFOPLIST_KEY_NSMotionUsageDescription: "Motion sensors are required to control the robot by tilting the iPhone."
+
+        # Écran de lancement automatique
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+
+        # Orientations autorisées
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+
+        # Compilation Swift
+        SWIFT_EMIT_LOC_STRINGS: YES
+
+    # Frameworks Apple utilisés par l'application
+    dependencies:
+
+      - sdk: SwiftUI.framework
+
+      - sdk: CoreBluetooth.framework
+
+      - sdk: CoreMotion.framework
+
+      - sdk: Combine.framework
+
+      - sdk: UIKit.framework
+
+      - sdk: Foundation.framework
+
+# Configuration des commandes Xcode
+schemes:
+
+  RFCarPro:
+
+    build:
+
+      targets:
+        RFCarPro: all
+
+    run:
+      config: Debug
+
+    archive:
+      config: Release
